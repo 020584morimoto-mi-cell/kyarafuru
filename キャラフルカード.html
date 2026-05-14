@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>キャラフル 自分発見カード</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FF8FA3;
+    --peach: #FFB085;
+    --yellow: #FFD966;
+    --green: #7BC47F;
+    --blue: #82BFFF;
+    --cyan: #62D9E8;
+    --purple: #C084DB;
+    --white: #FFFFFF;
+    --bg: #FFF8F0;
+    --text-dark: #2D2D2D;
+    --radius: 20px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  /* ========== SCREENS ========== */
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100dvh;
+    padding: 24px 20px;
+    animation: fadeIn 0.4s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ========== START SCREEN ========== */
+  #screen-start {
+    background: linear-gradient(160deg, #FFF0F5 0%, #FFF8E0 50%, #F0F8FF 100%);
+    text-align: center;
+    gap: 28px;
+  }
+
+  .rainbow-bar {
+    display: flex;
+    width: 100%;
+    max-width: 400px;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .rainbow-bar span {
+    flex: 1;
+  }
+  .rb1 { background: var(--pink); }
+  .rb2 { background: var(--peach); }
+  .rb3 { background: var(--yellow); }
+  .rb4 { background: var(--green); }
+  .rb5 { background: var(--blue); }
+  .rb6 { background: var(--cyan); }
+  .rb7 { background: var(--purple); }
+
+  .start-logo {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: clamp(28px, 8vw, 42px);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+  }
+  .start-logo .chara { color: var(--pink); }
+  .start-logo .full { color: var(--yellow); }
+  .start-logo .rain { color: var(--cyan); }
+  .start-logo .bow { color: var(--purple); }
+
+  .start-subtitle {
+    font-size: 15px;
+    color: #777;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .start-desc {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    max-width: 380px;
+    width: 100%;
+    text-align: left;
+    box-shadow: var(--shadow);
+    line-height: 1.8;
+    font-size: 14px;
+    color: #444;
+  }
+  .start-desc .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .step-num {
+    background: var(--pink);
+    color: white;
+    font-weight: 900;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ========== BUTTONS ========== */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 18px 48px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(255,100,130,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 1px;
+  }
+  .btn-primary:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 10px rgba(255,100,130,0.25);
+  }
+
+  .btn-secondary {
+    background: white;
+    color: #888;
+    border: 2px solid #DDD;
+    border-radius: 50px;
+    padding: 14px 32px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-secondary:active { transform: scale(0.96); }
+
+  /* ========== SORT SCREEN ========== */
+  #screen-sort {
+    background: var(--bg);
+    gap: 20px;
+    justify-content: flex-start;
+    padding-top: 20px;
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 420px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #888;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #E0E0E0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* Card */
+  .card-area {
+    width: 100%;
+    max-width: 380px;
+    perspective: 800px;
+  }
+
+  .card-display {
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease;
+  }
+  .card-display.animate-yes {
+    animation: slideLeft 0.35s ease forwards;
+  }
+  .card-display.animate-no {
+    animation: slideRight 0.35s ease forwards;
+  }
+  .card-display.animate-maybe {
+    animation: slideDown 0.35s ease forwards;
+  }
+
+  @keyframes slideLeft {
+    to { transform: translateX(-120%) rotate(-12deg); opacity: 0; }
+  }
+  @keyframes slideRight {
+    to { transform: translateX(120%) rotate(12deg); opacity: 0; }
+  }
+  @keyframes slideDown {
+    to { transform: translateY(60px) scale(0.85); opacity: 0; }
+  }
+
+  .card-header {
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    color: #333;
+  }
+  .card-header .card-no {
+    font-size: 13px;
+    color: #666;
+    font-weight: 700;
+    background: rgba(255,255,255,0.6);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .card-body {
+    background: white;
+    padding: 36px 24px;
+    text-align: center;
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-text {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 900;
+    font-size: clamp(20px, 6vw, 30px);
+    color: #222;
+    line-height: 1.4;
+  }
+
+  .card-footer {
+    padding: 14px 20px 10px;
+    font-size: 12px;
+    color: rgba(80,80,80,0.7);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  /* Action buttons */
+  .sort-buttons {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .btn-sort {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 8px;
+    border-radius: 18px;
+    border: none;
+    cursor: pointer;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .btn-sort:active { transform: scale(0.93) translateY(2px); }
+  .btn-sort .icon { font-size: 26px; }
+
+  .btn-yes {
+    background: linear-gradient(145deg, #FFE0E7, #FFB3C1);
+    color: #C0004A;
+  }
+  .btn-maybe {
+    background: linear-gradient(145deg, #FFF6CC, #FFE066);
+    color: #7A5C00;
+  }
+  .btn-no {
+    background: linear-gradient(145deg, #D8EEFF, #A8D4FF);
+    color: #004A8C;
+  }
+
+  /* Hint */
+  .sort-hint {
+    font-size: 12px;
+    color: #AAA;
+    text-align: center;
+  }
+
+  /* ========== SELECT SCREEN ========== */
+  #screen-select {
+    background: linear-gradient(160deg, #FFF5F8 0%, #FFF8E5 100%);
+    gap: 16px;
+    justify-content: flex-start;
+    padding-top: 24px;
+  }
+
+  .select-header {
+    text-align: center;
+    width: 100%;
+  }
+  .select-header h2 {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: #333;
+    margin-bottom: 4px;
+  }
+  .select-header p {
+    font-size: 13px;
+    color: #888;
+  }
+
+  .select-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    border-radius: 50px;
+    padding: 8px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--pink);
+  }
+
+  .select-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    overflow-y: auto;
+    flex: 1;
+    padding-bottom: 16px;
+  }
+
+  .select-card {
+    background: white;
+    border-radius: 16px;
+    padding: 0;
+    cursor: pointer;
+    border: 3px solid transparent;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    transition: all 0.2s;
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+  }
+  .select-card.selected {
+    border-color: var(--pink);
+    box-shadow: 0 4px 20px rgba(255,100,130,0.25);
+    transform: scale(1.01);
+  }
+  .select-card .cat-bar {
+    width: 10px;
+    flex-shrink: 0;
+  }
+  .select-card .card-inner {
+    padding: 14px 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .select-card .cat-label {
+    font-size: 11px;
+    color: #888;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .select-card .card-title {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    color: #222;
+    line-height: 1.4;
+  }
+  .select-card .check-icon {
+    display: flex;
+    align-items: center;
+    padding-right: 14px;
+    font-size: 22px;
+    color: #DDD;
+    transition: color 0.2s;
+  }
+  .select-card.selected .check-icon { color: var(--pink); }
+
+  .select-actions {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  /* ========== RESULT SCREEN ========== */
+  #screen-result {
+    background: linear-gradient(160deg, #FFF0F5 0%, #FFF8E0 50%, #F0F8FF 100%);
+    gap: 20px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .result-header h2 {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: #333;
+    margin-bottom: 4px;
+  }
+  .result-header p {
+    font-size: 13px;
+    color: #888;
+  }
+
+  .result-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .result-card {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    animation: popIn 0.5s ease backwards;
+  }
+  .result-card:nth-child(1) { animation-delay: 0.1s; }
+  .result-card:nth-child(2) { animation-delay: 0.25s; }
+  .result-card:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.8) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .result-card .rc-header {
+    padding: 10px 18px;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    color: #444;
+  }
+  .result-card .rc-body {
+    background: white;
+    padding: 20px 20px;
+    text-align: center;
+  }
+  .result-card .rc-text {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-weight: 900;
+    font-size: clamp(17px, 5vw, 24px);
+    color: #222;
+    line-height: 1.4;
+  }
+
+  .result-hint {
+    background: rgba(255,255,255,0.8);
+    border-radius: 16px;
+    padding: 14px 20px;
+    max-width: 380px;
+    width: 100%;
+    font-size: 13px;
+    color: #666;
+    line-height: 1.7;
+    font-weight: 700;
+  }
+  .result-hint strong {
+    color: var(--pink);
+  }
+
+  /* ========== UTIL ========== */
+  .gap-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+  }
+  .gap-row > * { flex: 1; }
+
+  /* confetti emoji */
+  .confetti {
+    font-size: 36px;
+    animation: float 2s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== SCREEN 1: START ========== -->
+<div id="screen-start" class="screen active">
+  <div class="rainbow-bar">
+    <span class="rb1"></span><span class="rb2"></span><span class="rb3"></span>
+    <span class="rb4"></span><span class="rb5"></span><span class="rb6"></span><span class="rb7"></span>
+  </div>
+
+  <div class="start-logo">
+    <span class="chara">キャラ</span><span class="full">フル</span><span class="rain">レイン</span><span class="bow">ボー</span>
+  </div>
+  <div class="start-subtitle">自分発見カード</div>
+
+  <div class="start-desc">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>カードを1枚ずつ見て<br>「はい / ？ / いいえ」に振り分けよう</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>「はい」の中から<strong>3枚</strong>を選ぼう</div>
+    </div>
+    <div class="step" style="margin-bottom:0">
+      <div class="step-num">3</div>
+      <div>選んだカードを使って<br>自己紹介しよう♪</div>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="startApp()">はじめる ✨</button>
+
+  <div class="rainbow-bar">
+    <span class="rb1"></span><span class="rb2"></span><span class="rb3"></span>
+    <span class="rb4"></span><span class="rb5"></span><span class="rb6"></span><span class="rb7"></span>
+  </div>
+</div>
+
+<!-- ========== SCREEN 2: SORT ========== -->
+<div id="screen-sort" class="screen">
+  <div class="progress-bar-wrap">
+    <div class="progress-info">
+      <span id="progress-text">1 / 30枚</span>
+      <span id="yes-count">✅ 0枚</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="card-area">
+    <div class="card-display" id="card-display">
+      <div class="card-header" id="card-header">
+        <span id="card-category">積極性</span>
+        <span class="card-no" id="card-no">No.1</span>
+      </div>
+      <div class="card-body">
+        <div class="card-text" id="card-text">カードのテキスト</div>
+      </div>
+      <div class="card-footer" id="card-footer"></div>
+    </div>
+  </div>
+
+  <div class="sort-buttons">
+    <button class="btn-sort btn-yes" onclick="sortCard('yes')">
+      <span class="icon">✅</span>
+      <span>はい</span>
+    </button>
+    <button class="btn-sort btn-maybe" onclick="sortCard('maybe')">
+      <span class="icon">🤔</span>
+      <span>？</span>
+    </button>
+    <button class="btn-sort btn-no" onclick="sortCard('no')">
+      <span class="icon">❌</span>
+      <span>いいえ</span>
+    </button>
+  </div>
+
+  <div class="sort-hint">タップして振り分けよう</div>
+</div>
+
+<!-- ========== SCREEN 3: SELECT ========== -->
+<div id="screen-select" class="screen">
+  <div class="select-header">
+    <h2>「はい」のカードから3枚選ぼう</h2>
+    <p>自己紹介で話したいカードを選んでください</p>
+  </div>
+
+  <div class="select-counter" id="select-counter">0 / 3枚 選択中</div>
+
+  <div class="select-grid" id="select-grid"></div>
+
+  <div class="select-actions">
+    <button class="btn-primary" id="btn-decide" onclick="goToResult()" disabled style="width:100%;opacity:0.4">
+      決定して自己紹介カードを見る →
+    </button>
+  </div>
+</div>
+
+<!-- ========== SCREEN 4: RESULT ========== -->
+<div id="screen-result" class="screen">
+  <div class="confetti">🎉</div>
+
+  <div class="result-header">
+    <h2>あなたの自己紹介カード</h2>
+    <p>このカードのエピソードをシェアしよう♪</p>
+  </div>
+
+  <div class="result-cards" id="result-cards"></div>
+
+  <div class="result-hint">
+    <strong>自己紹介のヒント：</strong><br>
+    カードを見せながら「こういう場面で…」<br>「例えば…」といったエピソードを話してみよう
+  </div>
+
+  <div class="gap-row">
+    <button class="btn-secondary" onclick="goToSelect()">← 選び直す</button>
+    <button class="btn-primary" onclick="resetApp()">もう一度やる</button>
+  </div>
+</div>
+
+<script>
+// ========== CARD DATA ==========
+const CARDS = [
+  { id: 1,  category: '積極性', text: 'リーダーシップを\n取ることに積極的',    color: '#FFB3C1', note: '' },
+  { id: 2,  category: '積極性', text: '不確実な選択に\n慎重になる',            color: '#FFB3C1', note: '' },
+  { id: 3,  category: '社交性', text: '新しい環境でも\nすぐ適応できる',        color: '#FFB3C1', note: '' },
+  { id: 4,  category: '社交性', text: '馴染みのある環境に\n安心する',          color: '#FFB3C1', note: '' },
+  { id: 5,  category: '献身性', text: '何か行動する時は\n人の気持ちを考える',  color: '#FFCBA4', note: '' },
+  { id: 6,  category: '献身性', text: '自分の目的を\n追求することに夢中',      color: '#FFCBA4', note: '' },
+  { id: 7,  category: '感受性', text: '人の気持ちにとても\n共感できる',        color: '#FFCBA4', note: '' },
+  { id: 8,  category: '感受性', text: '他人の感情に\n左右されない',            color: '#FFCBA4', note: '' },
+  { id: 9,  category: 'アイディア', text: '新しいアイディアや\n可能性を思い描く', color: '#FFE066', note: '' },
+  { id: 10, category: 'アイディア', text: '物事を現実的かつ\n具体的に捉える',  color: '#FFE066', note: '' },
+  { id: 11, category: '好奇心', text: 'とても好奇心が旺盛',                   color: '#FFE066', note: '' },
+  { id: 12, category: '好奇心', text: '新しいことよりも\nルーティンを好む',    color: '#FFE066', note: '' },
+  { id: 13, category: '自制的', text: '失敗やうっかりミスを\nしないよう努力する', color: '#9DD89E', note: '' },
+  { id: 14, category: '自制的', text: '自分に対して\n厳しくしない',            color: '#9DD89E', note: '' },
+  { id: 15, category: '責任性', text: '何があっても諦めない',                 color: '#9DD89E', note: '' },
+  { id: 16, category: '責任性', text: '新しい興味に\n移行しやすい',            color: '#9DD89E', note: '' },
+  { id: 17, category: '手順性', text: '何かをするとき規則\nや手順を重視する',  color: '#A8D4FF', note: '' },
+  { id: 18, category: '手順性', text: '決められた方法よりも\n独自のアプローチを好む', color: '#A8D4FF', note: '' },
+  { id: 19, category: '規律性', text: 'ルールがしっかりある\n環境を好む',      color: '#A8D4FF', note: '' },
+  { id: 20, category: '規律性', text: '規則のない\n自由な環境を好む',          color: '#A8D4FF', note: '' },
+  { id: 21, category: '不安性', text: '否定的な出来事を\n想像できる',          color: '#85DFED', note: '' },
+  { id: 22, category: '不安性', text: 'ストレスや不安を\nあまり感じない',      color: '#85DFED', note: '' },
+  { id: 23, category: '罰感受性', text: 'リスクヘッジが\nできる',              color: '#85DFED', note: '※将来のリスクを予測し損失を最小限に抑える備え' },
+  { id: 24, category: '罰感受性', text: '失敗を恐れず学習の\n機会と捉える',    color: '#85DFED', note: '' },
+  { id: 25, category: '事実性', text: '事実やデータを\n重視する',              color: '#D49AE8', note: '' },
+  { id: 26, category: '事実性', text: '感覚や直感に従う',                     color: '#D49AE8', note: '' },
+  { id: 27, category: '探求性', text: '徹底的に\n問題解決を行う',              color: '#D49AE8', note: '' },
+  { id: 28, category: '探求性', text: '課題を解決する際は\n根本解決よりも迅速解決を重視する', color: '#D49AE8', note: '' },
+  { id: 29, category: '洞察性', text: '複雑な問題を簡単\nに解く自信がある',    color: '#D49AE8', note: '' },
+  { id: 30, category: '洞察性', text: '複雑なことを考えるより\n単純明快な思考を重視する', color: '#D49AE8', note: '' },
+];
+
+// ========== STATE ==========
+let currentIndex = 0;
+let yesCards = [];
+let selectedCards = [];
+let animating = false;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startApp() {
+  currentIndex = 0;
+  yesCards = [];
+  selectedCards = [];
+  renderCard();
+  showScreen('screen-sort');
+}
+
+function renderCard() {
+  const card = CARDS[currentIndex];
+  const display = document.getElementById('card-display');
+  const header = document.getElementById('card-header');
+
+  header.style.background = card.color;
+  document.getElementById('card-category').textContent = card.category;
+  document.getElementById('card-no').textContent = `No.${card.id}`;
+  document.getElementById('card-text').textContent = card.text;
+  document.getElementById('card-footer').textContent = card.note;
+
+  // progress
+  const pct = (currentIndex / CARDS.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${currentIndex + 1} / ${CARDS.length}枚`;
+  document.getElementById('yes-count').textContent = `✅ ${yesCards.length}枚`;
+
+  display.className = 'card-display';
+}
+
+function sortCard(answer) {
+  if (animating) return;
+  animating = true;
+
+  const card = CARDS[currentIndex];
+  const display = document.getElementById('card-display');
+
+  if (answer === 'yes') {
+    yesCards.push(card);
+    display.classList.add('animate-yes');
+  } else if (answer === 'no') {
+    display.classList.add('animate-no');
+  } else {
+    display.classList.add('animate-maybe');
+  }
+
+  setTimeout(() => {
+    currentIndex++;
+    if (currentIndex >= CARDS.length) {
+      buildSelectScreen();
+      showScreen('screen-select');
+    } else {
+      renderCard();
+    }
+    animating = false;
+  }, 320);
+}
+
+function buildSelectScreen() {
+  selectedCards = [];
+  const grid = document.getElementById('select-grid');
+  grid.innerHTML = '';
+
+  if (yesCards.length === 0) {
+    grid.innerHTML = '<div style="text-align:center;padding:40px;color:#AAA;font-size:14px">「はい」のカードがありません。<br>もう一度やり直してください。</div>';
+    return;
+  }
+
+  yesCards.forEach(card => {
+    const el = document.createElement('div');
+    el.className = 'select-card';
+    el.dataset.id = card.id;
+    el.innerHTML = `
+      <div class="cat-bar" style="background:${card.color}"></div>
+      <div class="card-inner">
+        <div class="cat-label">${card.category}</div>
+        <div class="card-title">${card.text.replace(/\n/g, ' ')}</div>
+      </div>
+      <div class="check-icon">☑</div>
+    `;
+    el.addEventListener('click', () => toggleSelect(el, card));
+    grid.appendChild(el);
+  });
+
+  updateSelectCounter();
+}
+
+function toggleSelect(el, card) {
+  const isSelected = el.classList.contains('selected');
+
+  if (isSelected) {
+    el.classList.remove('selected');
+    selectedCards = selectedCards.filter(c => c.id !== card.id);
+  } else {
+    if (selectedCards.length >= 3) return;
+    el.classList.add('selected');
+    selectedCards.push(card);
+  }
+
+  updateSelectCounter();
+}
+
+function updateSelectCounter() {
+  const count = selectedCards.length;
+  document.getElementById('select-counter').textContent = `${count} / 3枚 選択中`;
+  const btn = document.getElementById('btn-decide');
+  btn.disabled = count < 3;
+  btn.style.opacity = count >= 3 ? '1' : '0.4';
+}
+
+function goToResult() {
+  if (selectedCards.length < 3) return;
+  buildResultScreen();
+  showScreen('screen-result');
+}
+
+function buildResultScreen() {
+  const container = document.getElementById('result-cards');
+  container.innerHTML = '';
+
+  selectedCards.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'result-card';
+    el.innerHTML = `
+      <div class="rc-header" style="background:${card.color}">${card.category} No.${card.id}</div>
+      <div class="rc-body">
+        <div class="rc-text">${card.text.replace(/\n/g, '<br>')}</div>
+        ${card.note ? `<div style="margin-top:8px;font-size:11px;color:#999">${card.note}</div>` : ''}
+      </div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+function goToSelect() {
+  showScreen('screen-select');
+}
+
+function resetApp() {
+  currentIndex = 0;
+  yesCards = [];
+  selectedCards = [];
+  showScreen('screen-start');
+}
+</script>
+</body>
+</html>
